@@ -22,6 +22,14 @@ def registrar_gasto(datos, pagador, concepto, importe):
     if pagador not in datos.get("participantes", []):
         return False
 
+    # Se guarda con la estructura común acordada para datos.json
+    datos.setdefault("gastos", []).append({
+        "pagador": pagador,
+        "concepto": concepto,
+        "importe": importe,
+    })
+    return True
+
 
 def listar_gastos(datos):
     """Devuelve la lista de gastos registrados."""
