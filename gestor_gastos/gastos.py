@@ -16,6 +16,12 @@ def registrar_gasto(datos, pagador, concepto, importe):
     if importe <= 0:
         return False
 
+    # El pagador tiene que estar dado de alta en el grupo (HU1).
+    # Se comprueba directamente en la lista para no depender de usuarios.py
+    # hasta que esté integrado; entonces se puede usar existe_participante().
+    if pagador not in datos.get("participantes", []):
+        return False
+
 
 def listar_gastos(datos):
     """Devuelve la lista de gastos registrados."""
