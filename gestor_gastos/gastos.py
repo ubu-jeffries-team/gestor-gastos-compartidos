@@ -8,7 +8,13 @@
 def registrar_gasto(datos, pagador, concepto, importe):
     """Añade un gasto a la lista.
     Devuelve False si el pagador no existe o el importe no es mayor que 0."""
-    pass
+    # El importe puede llegar como número o como texto desde el menú ("12.5")
+    try:
+        importe = float(importe)
+    except (TypeError, ValueError):
+        return False
+    if importe <= 0:
+        return False
 
 
 def listar_gastos(datos):
