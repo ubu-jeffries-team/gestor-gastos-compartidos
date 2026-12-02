@@ -22,6 +22,9 @@ def registrar_gasto(datos, pagador, concepto, importe):
     if pagador not in datos.get("participantes", []):
         return False
 
+    # Según docs/ESTRUCTURA_DATOS.md, un concepto vacío se guarda como "Sin concepto"
+    concepto = (concepto or "").strip() or "Sin concepto"
+
     # Se guarda con la estructura común acordada para datos.json
     datos.setdefault("gastos", []).append({
         "pagador": pagador,
