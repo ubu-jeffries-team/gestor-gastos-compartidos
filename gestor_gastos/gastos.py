@@ -10,10 +10,10 @@ def registrar_gasto(datos, pagador, concepto, importe):
     Devuelve False si el pagador no existe o el importe no es mayor que 0."""
     # El importe puede llegar como número o como texto desde el menú ("12.5")
     try:
-        importe = float(importe)
+        importe = round(float(importe), 2)  # el dinero va a 2 decimales
     except (TypeError, ValueError):
         return False
-    if importe <= 0:
+    if importe <= 0:  # se comprueba ya redondeado: 0.001 cuenta como 0
         return False
 
     # El pagador tiene que estar dado de alta en el grupo (HU1).
