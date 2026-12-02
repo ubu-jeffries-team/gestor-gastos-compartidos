@@ -13,7 +13,9 @@ def registrar_gasto(datos, pagador, concepto, importe):
 
 def listar_gastos(datos):
     """Devuelve la lista de gastos registrados."""
-    pass
+    if not datos or "gastos" not in datos:
+        return []
+    return datos["gastos"]
 
 
 def borrar_gasto(datos, posicion):
@@ -24,4 +26,7 @@ def borrar_gasto(datos, posicion):
 
 def total_gastado(datos):
     """Devuelve la suma de todos los importes."""
-    pass
+    total = 0.0
+    for gasto in listar_gastos(datos):
+        total += gasto["importe"]
+    return round(total, 2)
