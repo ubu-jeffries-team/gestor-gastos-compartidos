@@ -45,14 +45,14 @@ class TestUsuarios(unittest.TestCase):
 
     def test_no_permite_nombre_vacio_ni_repetido(self):
         # vacío
-        self.assertFalse(usuarios.agregar_participante(self.datos, ""))
+        self.assertIs(usuarios.agregar_participante(self.datos, ""), False)
         # repetido
         self.assertTrue(usuarios.agregar_participante(self.datos, "Ana"))
-        self.assertFalse(usuarios.agregar_participante(self.datos, "Ana"))
+        self.assertIs(usuarios.agregar_participante(self.datos, "Ana"), False)
         self.assertEqual(self.datos["participantes"], ["Ana"])
 
     def test_no_permite_nombre_solo_espacios(self):
-        self.assertFalse(usuarios.agregar_participante(self.datos, "   "))
+        self.assertIs(usuarios.agregar_participante(self.datos, "   "), False)
         self.assertEqual(self.datos["participantes"], [])
 
     def test_listar_participantes(self):
@@ -66,9 +66,7 @@ class TestUsuarios(unittest.TestCase):
     def test_existe_participante(self):
         usuarios.agregar_participante(self.datos, "Ana")
         self.assertTrue(usuarios.existe_participante(self.datos, "Ana"))
-        self.assertFalse(usuarios.existe_participante(self.datos, "Pepe"))
-
-
+        self.assertIs(usuarios.existe_participante(self.datos, "Pepe"), False)
 # ----------------------------------------------------------------------
 # HU2 - Registro y borrado de gastos  /  HU3 - Historial
 # ----------------------------------------------------------------------
@@ -88,14 +86,14 @@ class TestGastos(unittest.TestCase):
 
     def test_no_permite_importe_negativo_ni_pagador_inexistente(self):
         # importe negativo
-        self.assertFalse(gastos.registrar_gasto(self.datos, "Ana", "Cena", -10))
+        self.assertIs(gastos.registrar_gasto(self.datos, "Ana", "Cena", -10), False)
         # pagador que no está en el grupo
-        self.assertFalse(gastos.registrar_gasto(self.datos, "Pepe", "Cena", 20))
+        self.assertIs(gastos.registrar_gasto(self.datos, "Pepe", "Cena", 20), False)
         # ninguno de los dos se ha guardado
         self.assertEqual(self.datos["gastos"], [])
 
     def test_no_permite_importe_cero(self):
-        self.assertFalse(gastos.registrar_gasto(self.datos, "Ana", "Cena", 0))
+        self.assertIs(gastos.registrar_gasto(self.datos, "Ana", "Cena", 0), False)
         self.assertEqual(self.datos["gastos"], [])
 
     def test_registrar_varios_gastos_en_orden(self):
@@ -105,8 +103,12 @@ class TestGastos(unittest.TestCase):
         self.assertEqual(conceptos, ["Cena", "Taxi"])
 
     def test_listar_gastos(self):
-        gastos.registrar_gasto(self.datos, "Ana", "Cena", 60.0)
-        gastos.registrar_gasto(self.datos, "Luis", "Taxi", 15.0)
+        # Se rellenan los datos a mano para que HU3 se pueda probar
+        # sin depender de que registrar_gasto (HU2) esté implementado.
+        self.datos["gastos"] = [
+            {"pagador": "Ana", "concepto": "Cena", "importe": 60.0},
+            {"pagador": "Luis", "concepto": "Taxi", "importe": 15.0},
+        ]
         lista = gastos.listar_gastos(self.datos)
         self.assertEqual(len(lista), 2)
         self.assertEqual(lista[0]["concepto"], "Cena")
@@ -116,23 +118,28 @@ class TestGastos(unittest.TestCase):
         self.assertEqual(gastos.listar_gastos(self.datos), [])
 
     def test_borrar_gasto(self):
-        gastos.registrar_gasto(self.datos, "Ana", "Cena", 60.0)
-        gastos.registrar_gasto(self.datos, "Luis", "Taxi", 15.0)
+        self.datos["gastos"] = [
+            {"pagador": "Ana", "concepto": "Cena", "importe": 60.0},
+            {"pagador": "Luis", "concepto": "Taxi", "importe": 15.0},
+        ]
         self.assertTrue(gastos.borrar_gasto(self.datos, 0))
         self.assertEqual(len(self.datos["gastos"]), 1)
         self.assertEqual(self.datos["gastos"][0]["concepto"], "Taxi")
 
     def test_borrar_gasto_posicion_inexistente(self):
-        gastos.registrar_gasto(self.datos, "Ana", "Cena", 60.0)
-        self.assertFalse(gastos.borrar_gasto(self.datos, 5))
+        self.datos["gastos"] = [
+            {"pagador": "Ana", "concepto": "Cena", "importe": 60.0}
+        ]
+        self.assertIs(gastos.borrar_gasto(self.datos, 5), False)
         self.assertEqual(len(self.datos["gastos"]), 1)
 
     def test_borrar_gasto_con_lista_vacia(self):
-        self.assertFalse(gastos.borrar_gasto(self.datos, 0))
-
+        self.assertIs(gastos.borrar_gasto(self.datos, 0), False)
     def test_total_gastado(self):
-        gastos.registrar_gasto(self.datos, "Ana", "Cena", 60.0)
-        gastos.registrar_gasto(self.datos, "Luis", "Taxi", 15.5)
+        self.datos["gastos"] = [
+            {"pagador": "Ana", "concepto": "Cena", "importe": 60.0},
+            {"pagador": "Luis", "concepto": "Taxi", "importe": 15.5},
+        ]
         self.assertAlmostEqual(gastos.total_gastado(self.datos), 75.5)
 
     def test_total_gastado_sin_gastos(self):
@@ -260,7 +267,7 @@ class TestStorage(unittest.TestCase):
         self.assertIn("gastos", contenido)
 
     def test_cargar_sin_fichero_devuelve_datos_vacios(self):
-        self.assertFalse(os.path.exists(self.ruta))
+        self.assertIs(os.path.exists(self.ruta), False)
         self.assertEqual(storage.cargar_datos(), storage.datos_vacios())
 
     def test_guardar_y_cargar_con_tildes_y_enes(self):
