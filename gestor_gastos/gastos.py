@@ -42,7 +42,17 @@ def listar_gastos(datos):
 def borrar_gasto(datos, posicion):
     """Borra el gasto que está en esa posición de la lista.
     Devuelve True si se ha borrado, False si la posición no existe."""
-    pass
+    # La posición es la que ve el usuario en el historial: empieza en 1
+    # (acuerdo de docs/ESTRUCTURA_DATOS.md)
+    try:
+        posicion = int(posicion)
+    except (TypeError, ValueError):
+        return False
+    lista = datos.get("gastos", [])
+    if posicion < 1 or posicion > len(lista):
+        return False
+    del lista[posicion - 1]
+    return True
 
 
 def total_gastado(datos):
