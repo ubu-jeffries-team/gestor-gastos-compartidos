@@ -13,7 +13,7 @@ def agregar_participante(datos, nombre):
 
 def listar_participantes(datos):
     """Devuelve la lista de nombres de los participantes."""
-    pass
+    return datos["participantes"]
 
 
 def existe_participante(datos, nombre):
