@@ -31,7 +31,7 @@ balances[mayor] = round(balances[mayor] - sum(balances.values()), 2)
 
 for nombre in balances:
     if balances[nombre] == 0:
-        balances[nombre] ==0.0
+        balances[nombre] =0.0
 
 return balances
 
