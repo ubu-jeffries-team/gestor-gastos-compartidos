@@ -23,7 +23,8 @@ def cargar_datos():
 
 def guardar_datos(datos):
     """Guarda los datos en datos.json."""
-    pass
+    with open(ARCHIVO_DATOS, "w", encoding="utf-8") as f:
+        json.dump(datos, f, indent=4, ensure_ascii=False)
 
 
 def exportar_resumen(balances, liquidaciones):
