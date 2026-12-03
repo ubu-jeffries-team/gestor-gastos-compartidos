@@ -1,6 +1,9 @@
 # Módulo de persistencia (Dev 5)
 # Rama: feature/storage
 
+import json
+import os
+
 ARCHIVO_DATOS = "datos.json"
 ARCHIVO_RESUMEN = "resumen.txt"
 
@@ -12,7 +15,10 @@ def datos_vacios():
 
 def cargar_datos():
     """Lee datos.json. Si no existe, devuelve datos_vacios()."""
-    pass
+    if not os.path.exists(ARCHIVO_DATOS):
+        return datos_vacios()
+    with open(ARCHIVO_DATOS, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
 def guardar_datos(datos):
