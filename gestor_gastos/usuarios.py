@@ -8,7 +8,13 @@
 def agregar_participante(datos, nombre):
     """Añade un participante al grupo.
     Devuelve True si se añade, False si el nombre está vacío o ya existe."""
-    pass
+    nombre = nombre.strip().capitalize()
+
+    if nombre == "" or existe_participante(datos, nombre):
+        return False
+    
+    datos["participantes"].append(nombre)
+    return True
 
 
 def listar_participantes(datos):
@@ -18,4 +24,6 @@ def listar_participantes(datos):
 
 def existe_participante(datos, nombre):
     """Devuelve True si el participante está en el grupo."""
-    pass
+    nombre = nombre.strip().capitalize()
+    
+    return nombre in datos["participantes"]
