@@ -84,6 +84,16 @@ class TestGastos(unittest.TestCase):
         self.assertEqual(gasto["concepto"], "Cena")
         self.assertAlmostEqual(gasto["importe"], 60.0)
 
+    def test_concepto_vacio_se_guarda_como_sin_concepto(self):
+        # docs/ESTRUCTURA_DATOS.md, apartado 2
+        self.assertTrue(gastos.registrar_gasto(self.datos, "Ana", "", 10.0))
+        self.assertEqual(self.datos["gastos"][0]["concepto"], "Sin concepto")
+
+    def test_importe_se_redondea_a_dos_decimales(self):
+        # docs/ESTRUCTURA_DATOS.md, apartado 2
+        self.assertTrue(gastos.registrar_gasto(self.datos, "Ana", "Cena", 10.456))
+        self.assertAlmostEqual(self.datos["gastos"][0]["importe"], 10.46, places=2)
+
     def test_no_permite_importe_negativo_ni_pagador_inexistente(self):
         # importe negativo
         self.assertIs(gastos.registrar_gasto(self.datos, "Ana", "Cena", -10), False)
@@ -122,9 +132,26 @@ class TestGastos(unittest.TestCase):
             {"pagador": "Ana", "concepto": "Cena", "importe": 60.0},
             {"pagador": "Luis", "concepto": "Taxi", "importe": 15.0},
         ]
-        self.assertTrue(gastos.borrar_gasto(self.datos, 0))
+        # Las posiciones empiezan en 1 (docs/ESTRUCTURA_DATOS.md, regla 5)
+        self.assertTrue(gastos.borrar_gasto(self.datos, 1))
         self.assertEqual(len(self.datos["gastos"]), 1)
         self.assertEqual(self.datos["gastos"][0]["concepto"], "Taxi")
+
+    def test_borrar_gasto_segunda_posicion(self):
+        self.datos["gastos"] = [
+            {"pagador": "Ana", "concepto": "Cena", "importe": 60.0},
+            {"pagador": "Luis", "concepto": "Taxi", "importe": 15.0},
+        ]
+        self.assertTrue(gastos.borrar_gasto(self.datos, 2))
+        self.assertEqual([g["concepto"] for g in self.datos["gastos"]], ["Cena"])
+
+    def test_borrar_gasto_posicion_cero_no_existe(self):
+        # Con posiciones desde 1, la posición 0 no es válida
+        self.datos["gastos"] = [
+            {"pagador": "Ana", "concepto": "Cena", "importe": 60.0}
+        ]
+        self.assertIs(gastos.borrar_gasto(self.datos, 0), False)
+        self.assertEqual(len(self.datos["gastos"]), 1)
 
     def test_borrar_gasto_posicion_inexistente(self):
         self.datos["gastos"] = [
@@ -134,7 +161,7 @@ class TestGastos(unittest.TestCase):
         self.assertEqual(len(self.datos["gastos"]), 1)
 
     def test_borrar_gasto_con_lista_vacia(self):
-        self.assertIs(gastos.borrar_gasto(self.datos, 0), False)
+        self.assertIs(gastos.borrar_gasto(self.datos, 1), False)
     def test_total_gastado(self):
         self.datos["gastos"] = [
             {"pagador": "Ana", "concepto": "Cena", "importe": 60.0},
