@@ -1,6 +1,9 @@
 # Módulo de persistencia (Dev 5)
 # Rama: feature/storage
 
+import json
+import os
+
 ARCHIVO_DATOS = "datos.json"
 ARCHIVO_RESUMEN = "resumen.txt"
 
@@ -12,12 +15,20 @@ def datos_vacios():
 
 def cargar_datos():
     """Lee datos.json. Si no existe, devuelve datos_vacios()."""
-    pass
+    if not os.path.exists(ARCHIVO_DATOS):
+        return datos_vacios()
+    try:
+        with open(ARCHIVO_DATOS, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except json.JSONDecodeError:
+        print("Aviso: datos.json está dañado o vacío. Se empieza con datos nuevos.")
+        return datos_vacios()
 
 
 def guardar_datos(datos):
     """Guarda los datos en datos.json."""
-    pass
+    with open(ARCHIVO_DATOS, "w", encoding="utf-8") as f:
+        json.dump(datos, f, indent=4, ensure_ascii=False)
 
 
 def exportar_resumen(balances, liquidaciones):
