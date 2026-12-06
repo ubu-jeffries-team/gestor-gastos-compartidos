@@ -14,14 +14,13 @@ def datos_vacios():
 
 
 def cargar_datos():
-    """Lee datos.json. Si no existe, devuelve datos_vacios()."""
+    """Lee datos.json. Si no existe, o está dañado o vacío, devuelve datos_vacios()."""
     if not os.path.exists(ARCHIVO_DATOS):
         return datos_vacios()
     try:
         with open(ARCHIVO_DATOS, "r", encoding="utf-8") as f:
             return json.load(f)
     except json.JSONDecodeError:
-        print("Aviso: datos.json está dañado o vacío. Se empieza con datos nuevos.")
         return datos_vacios()
 
 
